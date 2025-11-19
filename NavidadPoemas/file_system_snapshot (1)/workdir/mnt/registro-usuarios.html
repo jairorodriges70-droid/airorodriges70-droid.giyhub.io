@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Registro - Rincón Poético</title>
+    <style>
+        :root {
+            --christmas-red: #c31432;
+            --christmas-dark-red: #8a0b20;
+            --christmas-green: #0f5132;
+            --gold: #ffd700;
+            --snow: #ffffff;
+            --text-dark: #2c3e50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, var(--christmas-dark-red), var(--christmas-red));
+            color: var(--snow);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--snow);
+            color: var(--text-dark);
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 4px solid var(--gold);
+        }
+
+        h1 {
+            color: var(--christmas-red);
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--christmas-green);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        /* Estilos de los modales */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--snow);
+            color: var(--text-dark);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 4px solid var(--gold);
+            animation: slideDown 0.4s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--christmas-red);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            color: var(--christmas-red);
+            font-size: 1.8rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--christmas-dark-red);
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background-color: rgba(195, 20, 50, 0.1);
+            transform: rotate(90deg);
+        }
+
+        /* Formularios */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--christmas-green);
+            font-size: 1rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--christmas-green);
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--christmas-red);
+            box-shadow: 0 0 0 3px rgba(195, 20, 50, 0.1);
+        }
+
+        .form-group .input-icon {
+            position: relative;
+        }
+
+        .form-group .input-icon input {
+            padding-left: 40px;
+        }
+
+        .form-group .input-icon::before {
+            content: attr(data-icon);
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+
+        .error-message {
+            color: var(--christmas-red);
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Botones */
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background-color: var(--gold);
+            color: var(--christmas-dark-red);
+        }
+
+        .btn-primary:hover {
+            background-color: #ffe066;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background-color: var(--christmas-green);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #146c43;
+            transform: scale(1.02);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--christmas-red);
+            border: 2px solid var(--christmas-red);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--christmas-red);
+            color: white;
+        }
+
+        .btn-link {
+            background: none;
+            box-shadow: none;
+            color: var(--christmas-red);
+            text-decoration: underline;
+            padding: 5px;
+            font-size: 0.9rem;
+        }
+
+        .btn-link:hover {
+            color: var(--christmas-dark-red);
+            transform: none;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .text-center {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        /* Usuario logueado */
+        .user-profile {
+            background: linear-gradient(135deg, var(--christmas-green), #146c43);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .user-profile h3 {
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .user-profile .user-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .user-profile .user-info {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* Toast */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 10px;
+            padding: 16px;
+            position: fixed;
+            z-index: 1001;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 17px;
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadein {
+            from {bottom: 0; opacity: 0;}
+            to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadeout {
+            from {bottom: 30px; opacity: 1;}
+            to {bottom: 0; opacity: 0;}
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="auth-section">
+            <h1>🎄 Bienvenido 🎄</h1>
+            <p class="subtitle">Únete a nuestra comunidad poética navideña</p>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="abrirModalRegistro()">
+                    <span>✨</span> Registrarse
+                </button>
+                <button class="btn-secondary" onclick="abrirModalLogin()">
+                    <span>🔑</span> Iniciar Sesión
+                </button>
+            </div>
+
+            <div class="text-center" style="margin-top: 30px;">
+                <button class="btn-link" onclick="continuarSinRegistro()">
+                    Continuar sin registrarse
+                </button>
+            </div>
+        </div>
+
+        <div id="user-section" style="display: none;">
+            <div class="user-profile">
+                <div class="user-icon">👤</div>
+                <h3 id="user-name">Usuario</h3>
+                <div class="user-info">
+                    <p id="user-email">email@ejemplo.com</p>
+                    <p style="margin-top: 5px; font-size: 0.85rem;">
+                        Miembro desde: <span id="user-date"></span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="irALaApp()">
+                    <span>📖</span> Ir a Poesía Navideña
+                </button>
+                <button class="btn-outline" onclick="cerrarSesion()">
+                    <span>🚪</span> Cerrar Sesión
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Registro -->
+    <div id="modal-registro" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✨ Crear Cuenta</h2>
+                <button class="close-btn" onclick="cerrarModalRegistro()">&times;</button>
+            </div>
+            <form id="form-registro" onsubmit="registrarUsuario(event)">
+                <div class="form-group">
+                    <label for="reg-nombre">Nombre Completo *</label>
+                    <div class="input-icon" data-icon="👤">
+                        <input type="text" id="reg-nombre" required minlength="3"
+                               placeholder="Ej: María García">
+                    </div>
+                    <div class="error-message" id="error-nombre"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-email">Correo Electrónico *</label>
+                    <div class="input-icon" data-icon="📧">
+                        <input type="email" id="reg-email" required
+                               placeholder="ejemplo@correo.com">
+                    </div>
+                    <div class="error-message" id="error-email"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-usuario">Nombre de Usuario *</label>
+                    <div class="input-icon" data-icon="🏷️">
+                        <input type="text" id="reg-usuario" required minlength="4"
+                               placeholder="Ej: poeta123" pattern="[a-zA-Z0-9_]+">
+                    </div>
+                    <div class="error-message" id="error-usuario"></div>
+                    <small style="color: #666; font-size: 0.85rem;">Solo letras, números y guiones bajos</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-password">Contraseña *</label>
+                    <div class="input-icon" data-icon="🔒">
+                        <input type="password" id="reg-password" required minlength="6"
+                               placeholder="Mínimo 6 caracteres">
+                    </div>
+                    <div class="error-message" id="error-password"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="reg-password-confirm">Confirmar Contraseña *</label>
+                    <div class="input-icon" data-icon="🔒">
+                        <input type="password" id="reg-password-confirm" required
+                               placeholder="Repite tu contraseña">
+                    </div>
+                    <div class="error-message" id="error-password-confirm"></div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn-outline" onclick="cerrarModalRegistro()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <span>💾</span> Registrarse
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <button type="button" class="btn-link" onclick="cambiarALogin()">
+                        ¿Ya tienes cuenta? Inicia sesión
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Login -->
+    <div id="modal-login" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔑 Iniciar Sesión</h2>
+                <button class="close-btn" onclick="cerrarModalLogin()">&times;</button>
+            </div>
+            <form id="form-login" onsubmit="iniciarSesion(event)">
+                <div class="form-group">
+                    <label for="login-usuario">Nombre de Usuario o Email *</label>
+                    <div class="input-icon" data-icon="👤">
+                        <input type="text" id="login-usuario" required
+                               placeholder="Usuario o email">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Contraseña *</label>
+                    <div class="input-icon" data-icon="🔒">
+                        <input type="password" id="login-password" required
+                               placeholder="Tu contraseña">
+                    </div>
+                    <div class="error-message" id="error-login"></div>
+                </div>
+
+                <div class="button-group">
+                    <button type="button" class="btn-outline" onclick="cerrarModalLogin()">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <span>✅</span> Entrar
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <button type="button" class="btn-link" onclick="cambiarARegistro()">
+                        ¿No tienes cuenta? Regístrate
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast">Mensaje</div>
+
+    <script>
+        // ==================== GESTIÓN DE USUARIOS ====================
+
+        class AuthSystem {
+            constructor() {
+                this.users = [];
+                this.currentUser = null;
+            }
+
+            // Obtener todos los usuarios
+            getUsers() {
+                return this.users;
+            }
+
+            // Guardar usuarios
+            saveUsers(users) {
+                this.users = users;
+            }
+
+            // Verificar si existe un usuario
+            userExists(username, email) {
+                const users = this.getUsers();
+                return users.some(user =>
+                    user.username.toLowerCase() === username.toLowerCase() ||
+                    user.email.toLowerCase() === email.toLowerCase()
+                );
+            }
+
+            // Registrar nuevo usuario
+            register(userData) {
+                const users = this.getUsers();
+
+                // Verificar si ya existe
+                if (this.userExists(userData.username, userData.email)) {
+                    return { success: false, message: 'El usuario o email ya está registrado' };
+                }
+
+                const newUser = {
+                    id: Date.now().toString(),
+                    name: userData.name,
+                    username: userData.username,
+                    email: userData.email,
+                    password: this.hashPassword(userData.password),
+                    registeredAt: new Date().toISOString(),
+                    poems: []
+                };
+
+                users.push(newUser);
+                this.saveUsers(users);
+
+                return { success: true, message: '¡Registro exitoso!', user: newUser };
+            }
+
+            // Iniciar sesión
+            login(identifier, password) {
+                const users = this.getUsers();
+                const user = users.find(u =>
+                    (u.username.toLowerCase() === identifier.toLowerCase() ||
+                     u.email.toLowerCase() === identifier.toLowerCase()) &&
+                    u.password === this.hashPassword(password)
+                );
+
+                if (user) {
+                    // Guardar sesión (sin contraseña)
+                    const sessionUser = { ...user };
+                    delete sessionUser.password;
+                    this.currentUser = sessionUser;
+                    return { success: true, user: sessionUser };
+                }
+
+                return { success: false, message: 'Usuario o contraseña incorrectos' };
+            }
+
+            // Cerrar sesión
+            logout() {
+                this.currentUser = null;
+            }
+
+            // Obtener usuario actual
+            getCurrentUser() {
+                return this.currentUser;
+            }
+
+            // Hash simple de contraseña (en producción usar bcrypt o similar)
+            hashPassword(password) {
+                // Esto es solo para demostración - en producción usar un hash real
+                let hash = 0;
+                for (let i = 0; i < password.length; i++) {
+                    const char = password.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash;
+                }
+                return hash.toString(36);
+            }
+
+            // Validar email
+            validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+
+            // Validar username
+            validateUsername(username) {
+                const re = /^[a-zA-Z0-9_]{4,}$/;
+                return re.test(username);
+            }
+        }
+
+        const auth = new AuthSystem();
+
+        // ==================== FUNCIONES DE UI ====================
+
+        function abrirModalRegistro() {
+            document.getElementById('modal-registro').classList.add('show');
+        }
+
+        function cerrarModalRegistro() {
+            document.getElementById('modal-registro').classList.remove('show');
+            document.getElementById('form-registro').reset();
+            limpiarErrores();
+        }
+
+        function abrirModalLogin() {
+            document.getElementById('modal-login').classList.add('show');
+        }
+
+        function cerrarModalLogin() {
+            document.getElementById('modal-login').classList.remove('show');
+            document.getElementById('form-login').reset();
+            limpiarErrores();
+        }
+
+        function cambiarALogin() {
+            cerrarModalRegistro();
+            setTimeout(abrirModalLogin, 200);
+        }
+
+        function cambiarARegistro() {
+            cerrarModalLogin();
+            setTimeout(abrirModalRegistro, 200);
+        }
+
+        function limpiarErrores() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.classList.remove('show');
+                el.textContent = '';
+            });
+        }
+
+        function mostrarError(id, mensaje) {
+            const errorEl = document.getElementById(id);
+            if (errorEl) {
+                errorEl.textContent = mensaje;
+                errorEl.classList.add('show');
+            }
+        }
+
+        function mostrarToast(mensaje, tipo = 'success') {
+            const toast = document.getElementById("toast");
+            toast.textContent = mensaje;
+            toast.style.backgroundColor = tipo === 'success' ? '#2d7a3e' : '#c31432';
+            toast.className = "show";
+            setTimeout(function(){
+                toast.className = toast.className.replace("show", "");
+            }, 3000);
+        }
+
+        // ==================== FUNCIONES DE AUTENTICACIÓN ====================
+
+        function registrarUsuario(event) {
+            event.preventDefault();
+            limpiarErrores();
+
+            const nombre = document.getElementById('reg-nombre').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const usuario = document.getElementById('reg-usuario').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const passwordConfirm = document.getElementById('reg-password-confirm').value;
+
+            // Validaciones
+            let hasErrors = false;
+
+            if (nombre.length < 3) {
+                mostrarError('error-nombre', 'El nombre debe tener al menos 3 caracteres');
+                hasErrors = true;
+            }
+
+            if (!auth.validateEmail(email)) {
+                mostrarError('error-email', 'Email inválido');
+                hasErrors = true;
+            }
+
+            if (!auth.validateUsername(usuario)) {
+                mostrarError('error-usuario', 'Usuario inválido (mínimo 4 caracteres, solo letras, números y _)');
+                hasErrors = true;
+            }
+
+            if (password.length < 6) {
+                mostrarError('error-password', 'La contraseña debe tener al menos 6 caracteres');
+                hasErrors = true;
+            }
+
+            if (password !== passwordConfirm) {
+                mostrarError('error-password-confirm', 'Las contraseñas no coinciden');
+                hasErrors = true;
+            }
+
+            if (hasErrors) return;
+
+            // Registrar usuario
+            const result = auth.register({
+                name: nombre,
+                email: email,
+                username: usuario,
+                password: password
+            });
+
+            if (result.success) {
+                mostrarToast('¡Registro exitoso! Bienvenido 🎄', 'success');
+                cerrarModalRegistro();
+
+                // Auto-login
+                auth.login(usuario, password);
+                actualizarInterfaz();
+            } else {
+                mostrarToast(result.message, 'error');
+                mostrarError('error-usuario', result.message);
+            }
+        }
+
+        function iniciarSesion(event) {
+            event.preventDefault();
+            limpiarErrores();
+
+            const identifier = document.getElementById('login-usuario').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            const result = auth.login(identifier, password);
+
+            if (result.success) {
+                mostrarToast('¡Bienvenido de nuevo! 🎄', 'success');
+                cerrarModalLogin();
+                actualizarInterfaz();
+            } else {
+                mostrarError('error-login', result.message);
+                mostrarToast(result.message, 'error');
+            }
+        }
+
+        function cerrarSesion() {
+            const customModal = crearModalConfirmacion(
+                '¿Estás seguro de que deseas cerrar sesión?',
+                function() {
+                    auth.logout();
+                    actualizarInterfaz();
+                    mostrarToast('Sesión cerrada correctamente', 'success');
+                }
+            );
+        }
+
+        function continuarSinRegistro() {
+            mostrarToast('Continuando como invitado...', 'success');
+            setTimeout(() => {
+                irALaApp();
+            }, 1000);
+        }
+
+        function irALaApp() {
+            mostrarToast('Redirigiendo a la aplicación...', 'success');
+            // Aquí puedes redirigir a tu app principal o cambiar de vista
+            console.log('Usuario actual:', auth.getCurrentUser());
+        }
+
+        // ==================== ACTUALIZAR INTERFAZ ====================
+
+        function actualizarInterfaz() {
+            const currentUser = auth.getCurrentUser();
+            const authSection = document.getElementById('auth-section');
+            const userSection = document.getElementById('user-section');
+
+            if (currentUser) {
+                authSection.style.display = 'none';
+                userSection.style.display = 'block';
+
+                document.getElementById('user-name').textContent = currentUser.name;
+                document.getElementById('user-email').textContent = currentUser.email;
+
+                const fecha = new Date(currentUser.registeredAt);
+                document.getElementById('user-date').textContent =
+                    fecha.toLocaleDateString('es-ES', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+            } else {
+                authSection.style.display = 'block';
+                userSection.style.display = 'none';
+            }
+        }
+
+        // ==================== MODAL DE CONFIRMACIÓN PERSONALIZADO ====================
+
+        function crearModalConfirmacion(mensaje, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'modal show';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 400px;">
+                    <div class="modal-header">
+                        <h2>⚠️ Confirmar</h2>
+                    </div>
+                    <p style="margin-bottom: 20px; line-height: 1.6;">${mensaje}</p>
+                    <div class="button-group">
+                        <button class="btn-outline" onclick="this.closest('.modal').remove()">
+                            Cancelar
+                        </button>
+                        <button class="btn-primary" onclick="confirmarAccion(this)">
+                            Confirmar
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            window.confirmarAccion = function(btn) {
+                modal.remove();
+                onConfirm();
+            };
+
+            document.body.appendChild(modal);
+            return modal;
+        }
+
+        // Cerrar modales al hacer clic fuera
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        }
+
+        // ==================== INICIALIZACIÓN ====================
+
+        window.addEventListener('DOMContentLoaded', function() {
+            actualizarInterfaz();
+
+            // Log de usuarios registrados (solo para desarrollo)
+            console.log('Usuarios registrados:', auth.getUsers().length);
+        });
+    </script>
+</body>
+</html>

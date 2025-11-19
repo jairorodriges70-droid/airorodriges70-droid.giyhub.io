@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rincón Poético Navideño</title>
+    <style>
+        :root {
+            --christmas-red: #c31432;
+            --christmas-dark-red: #8a0b20;
+            --christmas-green: #0f5132;
+            --gold: #ffd700;
+            --snow: #ffffff;
+            --text-dark: #2c3e50;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, var(--christmas-dark-red), var(--christmas-red));
+            color: var(--snow);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            opacity: 0.8;
+            animation-name: fall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            z-index: 10;
+            animation: fadeInDown 1.5s ease;
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        h1 span {
+            color: var(--gold);
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        main {
+            width: 90%;
+            max-width: 800px;
+            z-index: 10;
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card-container {
+            background-color: var(--snow);
+            color: var(--text-dark);
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+            border: 4px solid var(--gold);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .card-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+        }
+
+        .holly-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        #poem-title {
+            font-size: 2rem;
+            color: var(--christmas-red);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        #poem-author {
+            font-size: 1.1rem;
+            color: var(--christmas-green);
+            margin-bottom: 25px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #poem-body {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            white-space: pre-line;
+            margin-bottom: 30px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #poem-body.visible {
+            opacity: 1;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--gold);
+            color: var(--christmas-dark-red);
+        }
+
+        .btn-primary:hover {
+            background-color: #ffe066;
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background-color: var(--christmas-green);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #146c43;
+            transform: scale(1.05);
+        }
+
+        .btn-icon {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-icon:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            transform: scale(1.05);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--snow);
+            color: var(--text-dark);
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 4px solid var(--gold);
+            animation: slideDown 0.4s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--christmas-red);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            color: var(--christmas-red);
+            font-size: 1.8rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--christmas-dark-red);
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background-color: rgba(195, 20, 50, 0.1);
+            transform: rotate(90deg);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--christmas-green);
+            font-size: 1.1rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--christmas-green);
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--christmas-red);
+            box-shadow: 0 0 0 3px rgba(195, 20, 50, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .search-section {
+            width: 100%;
+            margin-top: 30px;
+            background-color: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .search-section h3 {
+            color: var(--gold);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid var(--gold);
+            border-radius: 50px;
+            font-size: 16px;
+            background-color: rgba(255,255,255,0.9);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--snow);
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.3);
+        }
+
+        .poems-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+
+        .poem-item {
+            background-color: var(--snow);
+            color: var(--text-dark);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid var(--christmas-red);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .poem-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border-left-width: 8px;
+        }
+
+        .poem-item h4 {
+            color: var(--christmas-red);
+            margin-bottom: 8px;
+            font-size: 1.3rem;
+        }
+
+        .poem-item .author {
+            color: var(--christmas-green);
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+
+        .poem-item .preview {
+            color: var(--text-dark);
+            opacity: 0.8;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .poem-item .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .no-results {
+            text-align: center;
+            color: var(--snow);
+            font-style: italic;
+            padding: 30px;
+            font-size: 1.1rem;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            z-index: 10;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 10px;
+            padding: 16px;
+            position: fixed;
+            z-index: 1001;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 17px;
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein {
+            from {bottom: 0; opacity: 0;}
+            to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadeout {
+            from {bottom: 30px; opacity: 1;}
+            to {bottom: 0; opacity: 0;}
+        }
+
+        .poems-list::-webkit-scrollbar,
+        .modal-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .poems-list::-webkit-scrollbar-track,
+        .modal-content::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+
+        .poems-list::-webkit-scrollbar-thumb,
+        .modal-content::-webkit-scrollbar-thumb {
+            background: var(--christmas-red);
+            border-radius: 10px;
+        }
+
+        .poems-list::-webkit-scrollbar-thumb:hover,
+        .modal-content::-webkit-scrollbar-thumb:hover {
+            background: var(--christmas-dark-red);
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .card-container { padding: 20px; }
+            #poem-body { font-size: 1rem; }
+            .controls { flex-direction: column; width: 100%; }
+            button { width: 100%; justify-content: center; }
+            .search-box { flex-direction: column; }
+            .search-box input { min-width: 100%; }
+            .modal-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="snow-container"></div>
+
+    <header>
+        <h1>Poesía <span>Navideña</span></h1>
+        <p class="subtitle">Descubre y comparte la magia de las palabras en esta época especial</p>
+    </header>
+
+    <main>
+        <div class="card-container">
+            <div class="holly-icon">🎄</div>
+            <h2 id="poem-title">Bienvenido</h2>
+            <h3 id="poem-author"></h3>
+            <div id="poem-body" class="visible">
+                Presiona el botón "Nuevo Poema" para descubrir un verso navideño sorpresa.
+                <br><br>
+                ¡Que la magia de la Navidad llene tu corazón!
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-primary" onclick="generarPoema()">
+                <span>🎁</span> Nuevo Poema
+            </button>
+            <button class="btn-add" onclick="abrirModalAgregar()">
+                <span>✍️</span> Añadir Poema
+            </button>
+            <button class="btn-secondary" onclick="copiarPoema()">
+                <span>📋</span> Copiar Texto
+            </button>
+            <button class="btn-icon" onclick="toggleNieve()" id="btn-snow">
+                <span>❄️</span> Pausar Nieve
+            </button>
+        </div>
+
+        <div class="search-section">
+            <h3>🔍 Buscar Poemas por Autor</h3>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Escribe el nombre del autor..." oninput="buscarPoemas()">
+                <button class="btn-secondary" onclick="mostrarTodosLosPoemas()">
+                    <span>📚</span> Ver Todos
+                </button>
+            </div>
+            <div id="poems-container" class="poems-list"></div>
+        </div>
+    </main>
+
+    <footer>
+        <p>5toA &copy; 2025</p>
+    </footer>
+
+    
+    <div id="modal-add-poem" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✍️ Añadir Nuevo Poema</h2>
+                <button class="close-btn" onclick="cerrarModalAgregar()">&times;</button>
+            </div>
+            <form id="poem-form" onsubmit="guardarPoema(event)">
+                <div class="form-group">
+                    <label for="input-title">Título del Poema *</label>
+                    <input type="text" id="input-title" required placeholder="Ej: Noche de Reyes">
+                </div>
+                <div class="form-group">
+                    <label for="input-author">Tu Nombre (Autor) *</label>
+                    <input type="text" id="input-author" required placeholder="Ej: María García">
+                </div>
+                <div class="form-group">
+                    <label for="input-text">Texto del Poema *</label>
+                    <textarea id="input-text" required placeholder="Escribe aquí tu poema navideño..."></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn-icon" onclick="cerrarModalAgregar()" style="background-color: #6c757d; color: white;">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <span>💾</span> Guardar Poema
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast">Poema copiado al portapapeles</div>
+
+    <script>
+        const poemasOriginales = [
+            {
+                titulo: "Villancico",
+                autor: "Lope de Vega",
+                texto: "Zagalejo de perlas,\nhijo del Alba,\n¿dónde vais que hace frío\ntan de mañana?\n\nComo sois lucero\ndel alma mía,\nal traer el día\nnacéis primero;\naunque quien nace y ama,\nno siente el alba.\n\n¿Dónde vais que hace frío\ntan de mañana?",
+                tipo: "original"
+            },
+            {
+                titulo: "Navidad",
+                autor: "Juan Ramón Jiménez",
+                texto: "Jesús, el dulce, viene...\nLas noches huelen a romero...\n¡Oh, qué pureza tiene\nla luna en el sendero!\n\nPalacios, catedrales,\ntienden la luz de sus cristales\ninsomnes en la sombra dura y fría...\nMas la celeste melodía\nsuena fuera...",
+                tipo: "original"
+            },
+            {
+                titulo: "Noche de Paz",
+                autor: "Tradicional",
+                texto: "Noche de paz, noche de amor,\nTodo duerme en derredor.\nEntre los astros que esparcen su luz\nBella anunciando al niñito Jesús\nBrilla la estrella de paz\nBrilla la estrella de paz.",
+                tipo: "original"
+            },
+            {
+                titulo: "A las Puertas del Cielo",
+                autor: "Popular",
+                texto: "A las puertas del cielo\nllegan dos peregrinos\npidiendo un hospedaje\npor el amor de Dios.\n\nSan José y la Virgen\ncon el Niño Divino\nque ha nacido en Belén\nentre la mula y el buey.",
+                tipo: "original"
+            },
+            {
+                titulo: "El Camello Cojito",
+                autor: "Gloria Fuertes",
+                texto: "El camello se pinchó\ncon un cardo del camino\ny el mecánico Melchor\nle dio vino.\n\nBaltasar fue a repostar\nmás allá del quinto pino...\ne intranquilo el gran Melchor\nconsultaba su 'Longines'.",
+                tipo: "original"
+            },
+            {
+                titulo: "¿Quién ha entrado?",
+                autor: "Gerardo Diego",
+                texto: "¿Quién ha entrado en el portal\npor el techo roto?\n-Una estrella, y detrás\nel relente, y el frío, y la escarcha,\ny la nieve, y el hielo, y la niebla.\n\n-Cerrad, cerrad el techo.\n-No, dejad que entren,\nque el Niño tiene calor.",
+                tipo: "original"
+            }
+        ];
+
+        let poemasUsuario = [];
+
+        function obtenerPoemasUsuario() {
+            return poemasUsuario;
+        }
+
+        function guardarPoemasUsuario(poemas) {
+            poemasUsuario = poemas;
+        }
+
+        function obtenerTodosLosPoemas() {
+            const poemasUsuario = obtenerPoemasUsuario();
+            return [...poemasOriginales, ...poemasUsuario];
+        }
+
+        function abrirModalAgregar() {
+            document.getElementById('modal-add-poem').classList.add('show');
+        }
+
+        function cerrarModalAgregar() {
+            document.getElementById('modal-add-poem').classList.remove('show');
+            document.getElementById('poem-form').reset();
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal-add-poem');
+            if (event.target === modal) {
+                cerrarModalAgregar();
+            }
+        }
+
+        function guardarPoema(event) {
+            event.preventDefault();
+
+            const titulo = document.getElementById('input-title').value.trim();
+            const autor = document.getElementById('input-author').value.trim();
+            const texto = document.getElementById('input-text').value.trim();
+
+            if (!titulo || !autor || !texto) {
+                mostrarToast('Por favor completa todos los campos', 'error');
+                return;
+            }
+
+            const nuevoPoema = {
+                titulo: titulo,
+                autor: autor,
+                texto: texto,
+                tipo: "usuario",
+                fecha: new Date().toISOString()
+            };
+
+            const poemasUsuario = obtenerPoemasUsuario();
+            poemasUsuario.push(nuevoPoema);
+            guardarPoemasUsuario(poemasUsuario);
+
+            cerrarModalAgregar();
+            mostrarToast('¡Poema guardado exitosamente! 🎄', 'success');
+
+            buscarPoemas();
+        }
+
+        function buscarPoemas() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+            const todosLosPoemas = obtenerTodosLosPoemas();
+
+            const resultados = todosLosPoemas.filter(poema =>
+                poema.autor.toLowerCase().includes(searchTerm)
+            );
+
+            mostrarResultados(resultados);
+        }
+
+        function mostrarTodosLosPoemas() {
+            document.getElementById('search-input').value = '';
+            const todosLosPoemas = obtenerTodosLosPoemas();
+            mostrarResultados(todosLosPoemas);
+        }
+
+        function mostrarResultados(poemas) {
+            const container = document.getElementById('poems-container');
+
+            if (poemas.length === 0) {
+                container.innerHTML = '<div class="no-results">No se encontraron poemas. ¡Añade el primero! ✨</div>';
+                return;
+            }
+
+            container.innerHTML = poemas.map((poema, index) => `
+                <div class="poem-item" onclick="mostrarPoema(${index}, ${poema.tipo === 'usuario'})">
+                    <h4>${poema.titulo}</h4>
+                    <div class="author">Por: ${poema.autor}</div>
+                    <div class="preview">${poema.texto}</div>
+                    ${poema.tipo === 'usuario' ? '<span class="badge">Contribución de Usuario</span>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function mostrarPoema(index, esUsuario) {
+            const todosLosPoemas = obtenerTodosLosPoemas();
+            const poema = todosLosPoemas[index];
+
+            if (!poema) return;
+
+            bodyEl.classList.remove('visible');
+
+            setTimeout(() => {
+                titleEl.textContent = poema.titulo;
+                authorEl.textContent = poema.autor;
+                bodyEl.textContent = poema.texto;
+                bodyEl.classList.add('visible');
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 300);
+        }
+
+        let nieveActiva = true;
+        const snowContainer = document.getElementById('snow-container');
+
+        function crearCopo() {
+            if (!nieveActiva) return;
+
+            const copo = document.createElement('div');
+            copo.classList.add('snowflake');
+            copo.textContent = '❄';
+
+            copo.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 10 + 10 + 'px';
+            copo.style.fontSize = size;
+            const duration = Math.random() * 3 + 2 + 's';
+            copo.style.animationDuration = duration;
+            copo.style.opacity = Math.random();
+
+            snowContainer.appendChild(copo);
+
+            setTimeout(() => {
+                copo.remove();
+            }, parseFloat(duration) * 1000);
+        }
+
+        let intervaloNieve = setInterval(crearCopo, 100);
+
+        function toggleNieve() {
+            nieveActiva = !nieveActiva;
+            const btn = document.getElementById('btn-snow');
+            if (nieveActiva) {
+                btn.innerHTML = '<span>❄️</span> Pausar Nieve';
+                intervaloNieve = setInterval(crearCopo, 100);
+            } else {
+                btn.innerHTML = '<span>🛑</span> Activar Nieve';
+                clearInterval(intervaloNieve);
+                snowContainer.innerHTML = '';
+            }
+        }
+
+        const titleEl = document.getElementById('poem-title');
+        const authorEl = document.getElementById('poem-author');
+        const bodyEl = document.getElementById('poem-body');
+
+        function generarPoema() {
+            const todosLosPoemas = obtenerTodosLosPoemas();
+
+            if (todosLosPoemas.length === 0) {
+                mostrarToast('No hay poemas disponibles. ¡Añade el primero!', 'error');
+                return;
+            }
+
+            bodyEl.classList.remove('visible');
+
+            setTimeout(() => {
+                const indice = Math.floor(Math.random() * todosLosPoemas.length);
+                const poemaSeleccionado = todosLosPoemas[indice];
+
+                titleEl.textContent = poemaSeleccionado.titulo;
+                authorEl.textContent = poemaSeleccionado.autor;
+                bodyEl.textContent = poemaSeleccionado.texto;
+
+                bodyEl.classList.add('visible');
+            }, 300);
+        }
+
+        function copiarPoema() {
+            const textoCompleto = `${titleEl.textContent}\nPor: ${authorEl.textContent}\n\n${bodyEl.textContent}`;
+
+            navigator.clipboard.writeText(textoCompleto).then(() => {
+                mostrarToast('Poema copiado al portapapeles 📋', 'success');
+            }).catch(err => {
+                console.error('Error al copiar: ', err);
+                mostrarToast('Error al copiar el poema', 'error');
+            });
+        }
+
+        function mostrarToast(mensaje = 'Poema copiado al portapapeles', tipo = 'success') {
+            const toast = document.getElementById("toast");
+            toast.textContent = mensaje;
+            toast.style.backgroundColor = tipo === 'success' ? '#2d7a3e' : '#c31432';
+            toast.className = "show";
+            setTimeout(function(){
+                toast.className = toast.className.replace("show", "");
+            }, 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', function() {
+            for(let i=0; i<10; i++) {
+                setTimeout(crearCopo, i * 200);
+            }
+
+            mostrarTodosLosPoemas();
+        });
+    </script>
+    
+</body>
+</html>
